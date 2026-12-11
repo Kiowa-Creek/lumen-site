@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LUMEN — The Holographic Coding Agent for Your Desk</title>
+  <meta name="description" content="A living 3D holographic coding agent powered by Gemini 4 Live and Google Antigravity. Talk through architecture, watch it refactor your repo inside a 25mm glass cube, and ship faster." />
+  <style>
+    :root {
+      --bg: #050507;
+      --bg-card: #0c0d12;
+      --bg-card-hi: #12141c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hi: rgba(47, 212, 255, 0.35);
+      --text: #f3f5fa;
+      --muted: #8f96a8;
+      --cyan: #2fd4ff;
+      --amber: #ff8c2b;
+      --emerald: #22d39a;
+      --crimson: #ff4d6d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(900px 500px at 50% -120px, rgba(47, 212, 255, 0.14), transparent 70%),
+        radial-gradient(700px 420px at 85% 20%, rgba(255, 140, 43, 0.08), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      background: rgba(5, 5, 7, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      font-size: 0.96rem;
+    }
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.88rem;
+      font-weight: 650;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #2fd4ff, #1594ff);
+      color: #03070c;
+      border-color: transparent;
+      box-shadow: 0 8px 26px rgba(47, 212, 255, 0.28);
+    }
+    .btn-primary:hover { box-shadow: 0 12px 34px rgba(47, 212, 255, 0.42); }
+    .btn-amber {
+      background: linear-gradient(135deg, #ff9d3b, #ff6a2b);
+      color: #0c0602;
+      border-color: transparent;
+      box-shadow: 0 8px 26px rgba(255, 140, 43, 0.28);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: var(--border-hi); background: rgba(47, 212, 255, 0.08); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 56px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(47, 212, 255, 0.1);
+      border: 1px solid rgba(47, 212, 255, 0.28);
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2.35rem, 4.6vw, 3.6rem);
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    h1 span {
+      background: linear-gradient(95deg, #2fd4ff, #9cecff 48%, #ff9d3b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: 1.06rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 26px;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .hero-proof {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .hero-proof strong { color: var(--text); }
+
+    /* Interactive Cube Card */
+    .cube-card {
+      background: radial-gradient(circle at 50% 42%, rgba(47, 212, 255, 0.08), rgba(10, 11, 16, 0.96) 72%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+    .cube-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3.4;
+      border-radius: 14px;
+      background: #020204;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    #heroCube {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .cube-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .hud-pill {
+      background: rgba(8, 10, 14, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 10px;
+      border-radius: 99px;
+      color: var(--cyan);
+    }
+    .cube-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+      justify-content: center;
+    }
+    .cue-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .cue-btn:hover, .cue-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(47, 212, 255, 0.12);
+    }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 38px;
+    }
+    .section-head h2 {
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+    .section-head p { color: var(--muted); font-size: 0.98rem; }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .feat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .feat-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    .feat-card h3 { font-size: 1.08rem; margin-bottom: 8px; }
+    .feat-card p { font-size: 0.88rem; color: var(--muted); }
+
+    /* Workflow Strip */
+    .workflow-box {
+      background: linear-gradient(145deg, #0d1018, #08090d);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .step-num {
+      font-family: ui-monospace, monospace;
+      font-size: 0.74rem;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+    .workflow-box h4 { font-size: 0.98rem; margin-bottom: 6px; }
+    .workflow-box p { font-size: 0.83rem; color: var(--muted); }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .price-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+    .price-card.featured {
+      background: linear-gradient(180deg, rgba(47, 212, 255, 0.1), var(--bg-card) 45%);
+      border-color: var(--border-hi);
+      box-shadow: 0 20px 55px rgba(47, 212, 255, 0.14);
+    }
+    .popular-badge {
+      position: absolute;
+      top: -12px;
+      right: 20px;
+      background: var(--cyan);
+      color: #03070c;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+    .tier-name { font-size: 1.05rem; font-weight: 700; }
+    .tier-price {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .tier-price span { font-size: 0.88rem; color: var(--muted); font-weight: 500; }
+    .tier-desc { font-size: 0.86rem; color: var(--muted); }
+    .tier-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.86rem;
+      flex: 1;
+    }
+    .tier-list li::before {
+      content: "✓ ";
+      color: var(--emerald);
+      font-weight: 800;
+    }
+
+    /* FAQ / Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #101219;
+      border: 1px solid var(--border-hi);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal h3 { font-size: 1.2rem; }
+    .modal p { font-size: 0.86rem; color: var(--muted); }
+    .modal input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 11px 13px;
+      font-size: 0.9rem;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-msg {
+      font-size: 0.82rem;
+      color: var(--emerald);
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid, .features-grid, .workflow-box, .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <div class="logo"><span class="logo-dot"></span> LUMEN</div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#workflow">How It Works</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+      <a href="#pricing" class="btn btn-primary">Get Early Access</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Gemini 4 Live &bull; Google Antigravity SDK &bull; macOS &amp; Linux</div>
+          <h1>Meet the <span>living voice coding agent</span> for your desktop.</h1>
+          <p class="hero-sub">
+            Stop typing into silent IDE sidebars. Talk through architecture out loud, watch LUMEN's floating 3D holographic core read and refactor your repo live, and see tests flash emerald <strong>PASS</strong> on screen.
+          </p>
+          <div class="hero-ctas">
+            <a href="#pricing" class="btn btn-primary">Get Founder's Pass — $39</a>
+            <a href="#pricing" class="btn btn-ghost">Try Pro Cloud — $19/mo</a>
+          </div>
+          <div class="hero-proof">
+            <span><strong>60+ FPS</strong> Volumetric Particle Core</span>
+            <span><strong>Sub-second</strong> Voice Barge-In</span>
+            <span><strong>Hard-Guarded</strong> .env &amp; .git Safety</span>
+          </div>
+        </div>
+
+        <div class="cube-card">
+          <div class="cube-stage" id="cubeStage" title="Move cursor for 3D parallax • Click to pulse">
+            <canvas id="heroCube"></canvas>
+            <div class="cube-hud">
+              <span class="hud-pill" id="hudState">AGENT • CODING</span>
+              <span class="hud-pill">60 FPS • VOLUMETRIC</span>
+            </div>
+          </div>
+          <div class="cube-controls" id="cueBar">
+            <button class="cue-btn active" data-cue="coding">CODING</button>
+            <button class="cue-btn" data-cue="pass">TESTS PASS</button>
+            <button class="cue-btn" data-cue="fail">BUILD FAIL!</button>
+            <button class="cue-btn" data-cue="shipped">SHIPPED</button>
+            <button class="cue-btn" data-cue="nope">SASSY NOPE!</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>A coding agent with a body, a voice, and opinions.</h2>
+          <p>Built for founders and engineers who want hands-free leverage, instant visual feedback, and a desk setup that stops everyone in their tracks.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feat-card">
+            <div class="feat-tag">Voice → Codebase</div>
+            <h3>Embedded Antigravity Agent</h3>
+            <p>Speak naturally to inspect files, trace bugs, and refactor across local workspaces. LUMEN delegates in the background and speaks a crisp 2-sentence summary when finished.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-tag">Self-Evolving Safely</div>
+            <h3>Test-Gated Hot-Reloading</h3>
+            <p>When LUMEN edits code, it runs syntax, merge-conflict, and full pytest/npm gates first — cleanly restarting with zero stale processes if green, or flashing BLOCKED if anything fails.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-tag">Hands-Free Presence</div>
+            <h3>Local Wake-Word + Floating Core</h3>
+            <p>On-device wake-word &amp; Smart VAD standby keeps idle audio quiet until you speak. Pop out a frameless floating hologram next to your IDE, or pair with an optional 25mm Pi 5 desk cube.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workflow -->
+    <section id="workflow">
+      <div class="container">
+        <div class="section-head">
+          <h2>From spoken idea to tested, hot-reloaded commit in 30 seconds.</h2>
+        </div>
+        <div class="workflow-box">
+          <div>
+            <div class="step-num">01 / SPEAK</div>
+            <h4>"Optimize the render loop"</h4>
+            <p>Talk hands-free with Gemini 4 Live — interrupt anytime with zero-latency barge-in.</p>
+          </div>
+          <div>
+            <div class="step-num">02 / WATCH</div>
+            <h4>Core flashes READING → CODING</h4>
+            <p>Antigravity reads files, spawns subagents, and edits code under strict .env/.git guardrails.</p>
+          </div>
+          <div>
+            <div class="step-num">03 / GATE</div>
+            <h4>Auto-Tests → Emerald PASS</h4>
+            <p>Checks merge conflicts, Python syntax, and runs pytest or npm test before allowing a reload.</p>
+          </div>
+          <div>
+            <div class="step-num">04 / SHIP</div>
+            <h4>Hot-Reload &amp; 1-Click Commit</h4>
+            <p>Smoothly restarts with zero orphaned processes or lets you undo edits in a single click.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <h2>Start coding with LUMEN today.</h2>
+          <p>Instant ZIP download with 1-click Mac launcher via Gumroad — use your own Gemini API key with zero monthly fees, or join Dev Pro Cloud.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Tier 1: Fast Cash One-Time -->
+          <div class="price-card featured">
+            <div class="popular-badge">Instant Download</div>
+            <div class="tier-name">Founder's Edition (Mac &amp; Linux)</div>
+            <div class="tier-price">$39 <span>one-time</span></div>
+            <p class="tier-desc">Full source code + 1-click macOS double-click launcher + DIY Pi 5 hologram cube blueprint.</p>
+            <ul class="tier-list">
+              <li>1-Click Mac/Linux Launcher (<code>Install &amp; Start LUMEN.command</code>)</li>
+              <li>Voice-to-Antigravity SDK + Live Diff &amp; Test Cockpit</li>
+              <li>Test-Gated Hot-Reloading &amp; Zero-Orphan Supervisor</li>
+              <li>Local Wake-Word + Smart VAD Standby Mode</li>
+              <li>Nano Banana 3 Holographic Image Projector</li>
+              <li>3D-Printable STL Enclosure + Pi 5 Wiring Blueprint</li>
+              <li>Bring your own Gemini API key — zero recurring fees</li>
+            </ul>
+            <button class="btn btn-primary buy-btn" data-tier="Founder's Edition ($39 one-time)" data-key="founders">Buy on Gumroad — $39</button>
+          </div>
+
+          <!-- Tier 2: Recurring SaaS -->
+          <div class="price-card">
+            <div class="tier-name">LUMEN Dev Pro (Cloud)</div>
+            <div class="tier-price">$19 <span>/ month</span></div>
+            <p class="tier-desc">Zero API key setup, managed Gemini 4 Live + Nano Banana 3 credits, and ambient GitHub/CI hooks.</p>
+            <ul class="tier-list">
+              <li>Everything in Founder's Edition</li>
+              <li>Managed Cloud Keys (works in 10 seconds)</li>
+              <li>GitHub Actions, PR &amp; Vercel Ambient Core Pulse</li>
+              <li>Multi-Repo Voice Switching &amp; Cloud Memory Sync</li>
+              <li>Priority access to new 3D shader &amp; voice packs</li>
+            </ul>
+            <button class="btn btn-ghost buy-btn" data-tier="LUMEN Dev Pro ($19/mo)" data-key="pro">Join Pro Early Access — $19/mo</button>
+          </div>
+
+          <!-- Tier 3: Team / Hardware Priority -->
+          <div class="price-card">
+            <div class="tier-name">Studio &amp; Hardware Priority</div>
+            <div class="tier-price">$149 <span>one-time</span></div>
+            <p class="tier-desc">Commercial team license (up to 5 devs) + first-in-line Batch #1 physical desk cube credit.</p>
+            <ul class="tier-list">
+              <li>Commercial License for up to 5 Engineers</li>
+              <li>Full Source Code + Custom Persona &amp; Repo Presets</li>
+              <li>Priority Onboarding &amp; Setup Call</li>
+              <li>$50 Credit Toward Batch #1 Physical Desk Cube</li>
+              <li>Lifetime Founder's Edition Software Updates</li>
+            </ul>
+            <button class="btn btn-amber buy-btn" data-tier="Studio & Hardware Priority ($149)" data-key="hardware">Get Studio License — $149</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      LUMEN Holographic Coding Agent &bull; Built by Kiowa-Creek &bull; Powered by Gemini 4 Live &amp; Google Antigravity SDK
+    </div>
+  </footer>
+
+  <!-- Checkout / Waitlist Fallback Modal -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <h3 id="modalTitle">Reserve Early Access</h3>
+      <p id="modalDesc">Enter your email to lock in early access pricing and receive your instant download / checkout link.</p>
+      <input type="email" id="modalEmail" placeholder="you@company.com" required />
+      <div class="modal-msg" id="modalMsg"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="btnCloseModal">Close</button>
+        <button class="btn btn-primary" id="btnSubmitModal">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // MONETIZATION CONFIG: Paste your Stripe Payment Links / Gumroad / Lemon Squeezy URLs here!
+    // Leave blank ("") to capture leads cleanly in the built-in waitlist modal.
+    // =========================================================================
+    const CHECKOUT_LINKS = {
+      founders: "", // e.g. "https://buy.stripe.com/your_founders_39_link"
+      pro: "",      // e.g. "https://buy.stripe.com/your_pro_19mo_link"
+      hardware: "", // e.g. "https://buy.stripe.com/your_cube_10_deposit_link"
+    };
+
+    // Interactive 3D K9 Glass Beam-Splitter Hologram Engine (Hero Canvas)
+    (() => {
+      const canvas = document.getElementById("heroCube");
+      const stage = document.getElementById("cubeStage");
+      const hudState = document.getElementById("hudState");
+      const ctx = canvas.getContext("2d");
+
+      const CUES = {
+        coding:  { label: "AGENT • CODING", word: "CODING",  c1: [47, 212, 255], c2: [120, 140, 255], mode: "orbit" },
+        pass:    { label: "TESTS • 21/21 PASS", word: "PASS", c1: [34, 211, 154], c2: [120, 255, 210], mode: "ring" },
+        fail:    { label: "BUILD • FAILED", word: "FAIL!",   c1: [255, 77, 109], c2: [255, 140, 43],  mode: "flare" },
+        shipped: { label: "GIT • COMMITTED", word: "SHIPPED", c1: [255, 175, 50], c2: [47, 212, 255], mode: "ring" },
+        nope:    { label: "LUMEN • OPINIONATED", word: "NOPE!", c1: [255, 110, 40], c2: [255, 55, 130], mode: "flare" },
+      };
+
+      let activeCue = CUES.coding;
+      let px = 0, py = 0, tx = 0, ty = 0;
+      let pulse = 0;
+
+      const N = 340;
+      const pts = Array.from({ length: N }, (_, i) => {
+        const theta = Math.acos(1 - 2 * ((i + 0.5) / N));
+        const phi = Math.PI * (1 + Math.sqrt(5)) * i;
+        return {
+          bx: Math.sin(theta) * Math.cos(phi),
+          by: Math.cos(theta),
+          bz: Math.sin(theta) * Math.sin(phi),
+          phase: Math.random() * Math.PI * 2,
+          size: 1.2 + Math.random() * 1.9,
+        };
+      });
+
+      function resize() {
+        const r = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(r.width * dpr));
+        canvas.height = Math.max(1, Math.floor(r.height * dpr));
+      }
+      new ResizeObserver(resize).observe(stage);
+      resize();
+
+      stage.addEventListener("mousemove", (e) => {
+        const r = stage.getBoundingClientRect();
+        tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      });
+      stage.addEventListener("mouseleave", () => { tx = 0; ty = 0; });
+      stage.addEventListener("click", () => { pulse = 1.0; });
+
+      document.querySelectorAll("#cueBar .cue-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#cueBar .cue-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeCue = CUES[btn.dataset.cue] || CUES.coding;
+          hudState.textContent = activeCue.label;
+          pulse = 0.9;
+        });
+      });
+
+      function render(ts) {
+        const t = ts * 0.001;
+        px += (tx - px) * 0.08;
+        py += (ty - py) * 0.08;
+        pulse *= 0.92;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w * 0.5;
+        const cy = h * 0.52;
+        const S = Math.min(w, h) * 0.34;
+
+        ctx.fillStyle = "#020204";
+        ctx.fillRect(0, 0, w, h);
+
+        // Ambient glow behind cube
+        const [r1, g1, b1] = activeCue.c1;
+        const [r2, g2, b2] = activeCue.c2;
+        const grad = ctx.createRadialGradient(cx, cy, S * 0.1, cx, cy, S * 1.55);
+        grad.addColorStop(0, `rgba(${r1},${g1},${b1},0.20)`);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Pure floating 3D volumetric hologram orb (no wireframe cube box)
+        const yaw = 0.42 + px * 0.42 + Math.sin(t * 0.35) * 0.08;
+        const pitch = 0.24 - py * 0.32;
+        const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+        function proj(x, y, z) {
+          const x1 = x * cyaw - z * syaw;
+          const z1 = x * syaw + z * cyaw;
+          const y2 = y * cp - z1 * sp;
+          const z2 = y * sp + z1 * cp;
+          const fov = 3.8 / (3.8 - z2 * 0.65);
+          return [cx + x1 * S * fov, cy - y2 * S * fov, z2, fov];
+        }
+
+        // Volumetric orbiting hologram particles
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = 0; i < N; i++) {
+          const p = pts[i];
+          const rad = (activeCue.mode === "ring" ? 0.92 : activeCue.mode === "flare" ? 0.80 + Math.sin(t * 7 + p.phase) * 0.22 : 0.84)
+            + pulse * 0.26;
+          const rot = t * (activeCue.mode === "flare" ? 1.5 : 0.75) + p.phase * 0.2;
+          let x = p.bx * Math.cos(rot) - p.bz * Math.sin(rot);
+          let z = p.bx * Math.sin(rot) + p.bz * Math.cos(rot);
+          let y = p.by * (activeCue.mode === "ring" ? 0.44 : 0.86);
+          x *= rad; y *= rad; z *= rad;
+
+          const [sx, sy, sz, fov] = proj(x, y, z);
+          const mix = (i % 5 === 0) ? 1 : 0;
+          const cr = mix ? r2 : r1;
+          const cg = mix ? g2 : g1;
+          const cb = mix ? b2 : b1;
+          const alpha = Math.max(0.20, Math.min(0.98, 0.58 + sz * 0.35));
+          const szPx = p.size * fov * (w / 500);
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, szPx, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Crisp glowing kinetic typography floating inside the particle halo
+        ctx.font = `800 ${Math.round(S * 0.38)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = `rgba(${r1},${g1},${b1},0.95)`;
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(activeCue.word, cx, cy);
+        ctx.shadowBlur = 0;
+        ctx.globalCompositeOperation = "source-over";
+
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    })();
+
+    // Checkout / Early-Access Modal Wiring
+    (() => {
+      const modal = document.getElementById("checkoutModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalDesc = document.getElementById("modalDesc");
+      const modalEmail = document.getElementById("modalEmail");
+      const modalMsg = document.getElementById("modalMsg");
+      let selectedTier = "";
+
+      document.querySelectorAll(".buy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.key;
+          const url = CHECKOUT_LINKS[key];
+          if (url) {
+            window.open(url, "_blank", "noopener");
+            return;
+          }
+          selectedTier = btn.dataset.tier || "LUMEN";
+          modalTitle.textContent = selectedTier;
+          modalDesc.textContent =
+            "Enter your email to lock in early-access pricing. (Founder tip: paste your Stripe/Gumroad link into CHECKOUT_LINKS in index.html for instant checkout.)";
+          modalMsg.style.display = "none";
+          modalEmail.value = "";
+          modal.classList.add("open");
+          modalEmail.focus();
+        });
+      });
+
+      document.getElementById("btnCloseModal").addEventListener("click", () => {
+        modal.classList.remove("open");
+      });
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("open");
+      });
+
+      document.getElementById("btnSubmitModal").addEventListener("click", () => {
+        const email = modalEmail.value.trim();
+        if (!email || !email.includes("@")) {
+          modalEmail.focus();
+          return;
+        }
+        const saved = JSON.parse(localStorage.getItem("lumen_leads") || "[]");
+        saved.push({ email, tier: selectedTier, ts: new Date().toISOString() });
+        localStorage.setItem("lumen_leads", JSON.stringify(saved));
+        modalMsg.textContent = `Spot reserved for ${email} (${selectedTier})!`;
+        modalMsg.style.display = "block";
+      });
+    })();
+  </script>
+</body>
+</html>
