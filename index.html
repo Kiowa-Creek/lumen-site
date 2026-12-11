@@ -608,12 +608,12 @@
     // Leave blank ("") to capture leads cleanly in the built-in waitlist modal.
     // =========================================================================
     const CHECKOUT_LINKS = {
-      founders: "", // e.g. "https://buy.stripe.com/your_founders_39_link"
-      pro: "",      // e.g. "https://buy.stripe.com/your_pro_19mo_link"
-      hardware: "", // e.g. "https://buy.stripe.com/your_cube_10_deposit_link"
+      founders: "https://mkhaspel.gumroad.com/l/lumen-coding-agent",
+      pro: "", // Optional: add a Gumroad membership URL when Pro Cloud launches
+      hardware: "https://mkhaspel.gumroad.com/l/lumen-coding-agent",
     };
 
-    // Interactive 3D K9 Glass Beam-Splitter Hologram Engine (Hero Canvas)
+    // Interactive 3D Volumetric Hologram Engine (Hero Canvas)
     (() => {
       const canvas = document.getElementById("heroCube");
       const stage = document.getElementById("cubeStage");
@@ -622,7 +622,7 @@
 
       const CUES = {
         coding:  { label: "AGENT • CODING", word: "CODING",  c1: [47, 212, 255], c2: [120, 140, 255], mode: "orbit" },
-        pass:    { label: "TESTS • 21/21 PASS", word: "PASS", c1: [34, 211, 154], c2: [120, 255, 210], mode: "ring" },
+        pass:    { label: "TESTS • 29/29 PASS", word: "PASS", c1: [34, 211, 154], c2: [120, 255, 210], mode: "ring" },
         fail:    { label: "BUILD • FAILED", word: "FAIL!",   c1: [255, 77, 109], c2: [255, 140, 43],  mode: "flare" },
         shipped: { label: "GIT • COMMITTED", word: "SHIPPED", c1: [255, 175, 50], c2: [47, 212, 255], mode: "ring" },
         nope:    { label: "LUMEN • OPINIONATED", word: "NOPE!", c1: [255, 110, 40], c2: [255, 55, 130], mode: "flare" },
