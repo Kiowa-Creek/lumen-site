@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>LUMEN — The Holographic Coding Agent for Your Desk</title>
   <meta name="description" content="A living 3D holographic coding agent powered by Gemini 4 Live and Google Antigravity. Talk through architecture, watch it refactor your repo inside a 25mm glass cube, and ship faster." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050507'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%232fd4ff'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f3f5fa'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #050507;
@@ -13,7 +14,7 @@
       --border: rgba(255, 255, 255, 0.08);
       --border-hi: rgba(47, 212, 255, 0.35);
       --text: #f3f5fa;
-      --muted: #8f96a8;
+      --muted: #9aa2b4;
       --cyan: #2fd4ff;
       --amber: #ff8c2b;
       --emerald: #22d39a;
@@ -22,6 +23,10 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
     body {
       background:
         radial-gradient(900px 500px at 50% -120px, rgba(47, 212, 255, 0.14), transparent 70%),
@@ -34,6 +39,24 @@
     }
 
     a { color: inherit; text-decoration: none; }
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 200;
+      background: var(--cyan);
+      color: #03070c;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+    }
+    .skip-link:focus {
+      left: 16px;
+    }
 
     .container {
       width: 100%;
@@ -239,6 +262,10 @@
 
     /* Sections */
     section { padding: 56px 0; }
+    .section-deferred {
+      content-visibility: auto;
+      contain-intrinsic-size: auto none auto 520px;
+    }
     .section-head {
       text-align: center;
       max-width: 680px;
@@ -290,7 +317,7 @@
       color: var(--amber);
       margin-bottom: 6px;
     }
-    .workflow-box h4 { font-size: 0.98rem; margin-bottom: 6px; }
+    .workflow-box h3 { font-size: 0.98rem; margin-bottom: 6px; }
     .workflow-box p { font-size: 0.83rem; color: var(--muted); }
 
     /* Pricing */
@@ -360,32 +387,39 @@
       font-size: 0.82rem;
     }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.76);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 440px;
+    /* Native Modal Dialog */
+    dialog.modal {
+      width: min(440px, calc(100vw - 40px));
+      margin: auto;
       background: #101219;
+      color: var(--text);
       border: 1px solid var(--border-hi);
       border-radius: 18px;
       padding: 24px;
+    }
+    dialog.modal:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.modal::backdrop {
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .modal-form {
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    .modal h3 { font-size: 1.2rem; }
+    .modal h2 { font-size: 1.2rem; }
     .modal p { font-size: 0.86rem; color: var(--muted); }
+    .modal-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
     .modal input {
       width: 100%;
       background: rgba(0, 0, 0, 0.45);
@@ -399,7 +433,7 @@
     .modal-msg {
       font-size: 0.82rem;
       color: var(--emerald);
-      display: none;
+      min-height: 1.2em;
     }
 
     @media (max-width: 900px) {
@@ -407,13 +441,15 @@
         grid-template-columns: 1fr;
       }
       .nav-links { display: none; }
+      .cue-btn { min-height: 44px; padding: 10px 14px; }
     }
   </style>
 </head>
 <body>
-  <nav>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <nav aria-label="Primary">
     <div class="container nav-inner">
-      <div class="logo"><span class="logo-dot"></span> LUMEN</div>
+      <div class="logo"><span class="logo-dot" aria-hidden="true"></span> LUMEN</div>
       <div class="nav-links">
         <a href="#features">Features</a>
         <a href="#workflow">How It Works</a>
@@ -423,7 +459,7 @@
     </div>
   </nav>
 
-  <main>
+  <main id="main">
     <!-- Hero -->
     <section class="hero">
       <div class="container hero-grid">
@@ -446,25 +482,25 @@
 
         <div class="cube-card">
           <div class="cube-stage" id="cubeStage" title="Move cursor for 3D parallax • Click to pulse">
-            <canvas id="heroCube"></canvas>
+            <canvas id="heroCube" role="img" aria-label="Interactive 3D LUMEN holographic coding agent particle core"></canvas>
             <div class="cube-hud">
-              <span class="hud-pill" id="hudState">AGENT • CODING</span>
+              <span class="hud-pill" id="hudState" aria-live="polite">AGENT • CODING</span>
               <span class="hud-pill">60 FPS • VOLUMETRIC</span>
             </div>
           </div>
-          <div class="cube-controls" id="cueBar">
-            <button class="cue-btn active" data-cue="coding">CODING</button>
-            <button class="cue-btn" data-cue="pass">TESTS PASS</button>
-            <button class="cue-btn" data-cue="fail">BUILD FAIL!</button>
-            <button class="cue-btn" data-cue="shipped">SHIPPED</button>
-            <button class="cue-btn" data-cue="nope">SASSY NOPE!</button>
+          <div class="cube-controls" id="cueBar" role="group" aria-label="Hologram state preview">
+            <button type="button" class="cue-btn active" data-cue="coding" aria-pressed="true">CODING</button>
+            <button type="button" class="cue-btn" data-cue="pass" aria-pressed="false">TESTS PASS</button>
+            <button type="button" class="cue-btn" data-cue="fail" aria-pressed="false">BUILD FAIL!</button>
+            <button type="button" class="cue-btn" data-cue="shipped" aria-pressed="false">SHIPPED</button>
+            <button type="button" class="cue-btn" data-cue="nope" aria-pressed="false">SASSY NOPE!</button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Features -->
-    <section id="features">
+    <section id="features" class="section-deferred">
       <div class="container">
         <div class="section-head">
           <h2>A coding agent with a body, a voice, and opinions.</h2>
@@ -491,7 +527,7 @@
     </section>
 
     <!-- Workflow -->
-    <section id="workflow">
+    <section id="workflow" class="section-deferred">
       <div class="container">
         <div class="section-head">
           <h2>From spoken idea to tested, hot-reloaded commit in 30 seconds.</h2>
@@ -499,22 +535,22 @@
         <div class="workflow-box">
           <div>
             <div class="step-num">01 / SPEAK</div>
-            <h4>"Optimize the render loop"</h4>
+            <h3>"Optimize the render loop"</h3>
             <p>Talk hands-free with Gemini 4 Live — interrupt anytime with zero-latency barge-in.</p>
           </div>
           <div>
             <div class="step-num">02 / WATCH</div>
-            <h4>Core flashes READING → CODING</h4>
+            <h3>Core flashes READING → CODING</h3>
             <p>Antigravity reads files, spawns subagents, and edits code under strict .env/.git guardrails.</p>
           </div>
           <div>
             <div class="step-num">03 / GATE</div>
-            <h4>Auto-Tests → Emerald PASS</h4>
+            <h3>Auto-Tests → Emerald PASS</h3>
             <p>Checks merge conflicts, Python syntax, and runs pytest or npm test before allowing a reload.</p>
           </div>
           <div>
             <div class="step-num">04 / SHIP</div>
-            <h4>Hot-Reload &amp; 1-Click Commit</h4>
+            <h3>Hot-Reload &amp; 1-Click Commit</h3>
             <p>Smoothly restarts with zero orphaned processes or lets you undo edits in a single click.</p>
           </div>
         </div>
@@ -522,7 +558,7 @@
     </section>
 
     <!-- Pricing -->
-    <section id="pricing">
+    <section id="pricing" class="section-deferred">
       <div class="container">
         <div class="section-head">
           <h2>Start coding with LUMEN today.</h2>
@@ -545,7 +581,7 @@
               <li>3D-Printable STL Enclosure + Pi 5 Wiring Blueprint</li>
               <li>Bring your own Gemini API key — zero recurring fees</li>
             </ul>
-            <button class="btn btn-primary buy-btn" data-tier="Founder's Edition ($39 one-time)" data-key="founders">Buy on Gumroad — $39</button>
+            <button type="button" class="btn btn-primary buy-btn" data-tier="Founder's Edition ($39 one-time)" data-key="founders">Buy on Gumroad — $39</button>
           </div>
 
           <!-- Tier 2: Recurring SaaS -->
@@ -560,7 +596,7 @@
               <li>Multi-Repo Voice Switching &amp; Cloud Memory Sync</li>
               <li>Priority access to new 3D shader &amp; voice packs</li>
             </ul>
-            <button class="btn btn-ghost buy-btn" data-tier="LUMEN Dev Pro ($19/mo)" data-key="pro">Join Pro Early Access — $19/mo</button>
+            <button type="button" class="btn btn-ghost buy-btn" data-tier="LUMEN Dev Pro ($19/mo)" data-key="pro">Join Pro Early Access — $19/mo</button>
           </div>
 
           <!-- Tier 3: Team / Hardware Priority -->
@@ -575,7 +611,7 @@
               <li>$50 Credit Toward Batch #1 Physical Desk Cube</li>
               <li>Lifetime Founder's Edition Software Updates</li>
             </ul>
-            <button class="btn btn-amber buy-btn" data-tier="Studio & Hardware Priority ($149)" data-key="hardware">Get Studio License — $149</button>
+            <button type="button" class="btn btn-amber buy-btn" data-tier="Studio & Hardware Priority ($149)" data-key="hardware">Get Studio License — $149</button>
           </div>
         </div>
       </div>
@@ -588,19 +624,22 @@
     </div>
   </footer>
 
-  <!-- Checkout / Waitlist Fallback Modal -->
-  <div class="modal-backdrop" id="checkoutModal">
-    <div class="modal">
-      <h3 id="modalTitle">Reserve Early Access</h3>
-      <p id="modalDesc">Enter your email to lock in early access pricing and receive your instant download / checkout link.</p>
-      <input type="email" id="modalEmail" placeholder="you@company.com" required />
-      <div class="modal-msg" id="modalMsg"></div>
-      <div class="modal-actions">
-        <button class="btn btn-ghost" id="btnCloseModal">Close</button>
-        <button class="btn btn-primary" id="btnSubmitModal">Continue</button>
+  <!-- Native Checkout / Early-Access Modal Dialog -->
+  <dialog class="modal" id="checkoutModal" closedby="any" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+    <form class="modal-form" id="checkoutForm">
+      <h2 id="modalTitle">Reserve Early Access</h2>
+      <p id="modalDesc">Enter your email to lock in early access pricing and receive your launch invite.</p>
+      <div>
+        <label class="modal-label" for="modalEmail">Work email</label>
+        <input type="email" id="modalEmail" name="email" autocomplete="email" placeholder="you@company.com" required autofocus />
       </div>
-    </div>
-  </div>
+      <div class="modal-msg" id="modalMsg" role="status" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCloseModal">Close</button>
+        <button type="submit" class="btn btn-primary" id="btnSubmitModal">Continue</button>
+      </div>
+    </form>
+  </dialog>
 
   <script>
     // =========================================================================
@@ -619,6 +658,7 @@
       const stage = document.getElementById("cubeStage");
       const hudState = document.getElementById("hudState");
       const ctx = canvas.getContext("2d");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
       const CUES = {
         coding:  { label: "AGENT • CODING", word: "CODING",  c1: [47, 212, 255], c2: [120, 140, 255], mode: "orbit" },
@@ -631,6 +671,9 @@
       let activeCue = CUES.coding;
       let px = 0, py = 0, tx = 0, ty = 0;
       let pulse = 0;
+      let rafId = 0;
+      let isVisible = true;
+      let stageRect = null;
 
       const N = 340;
       const pts = Array.from({ length: N }, (_, i) => {
@@ -645,41 +688,72 @@
         };
       });
 
-      function resize() {
-        const r = stage.getBoundingClientRect();
+      function applySize(width, height) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(1, Math.floor(r.width * dpr));
-        canvas.height = Math.max(1, Math.floor(r.height * dpr));
+        const nextW = Math.max(1, Math.floor(width * dpr));
+        const nextH = Math.max(1, Math.floor(height * dpr));
+        if (canvas.width !== nextW || canvas.height !== nextH) {
+          canvas.width = nextW;
+          canvas.height = nextH;
+        }
+        if (reducedMotion.matches) {
+          drawFrame(0);
+        }
       }
-      new ResizeObserver(resize).observe(stage);
-      resize();
+
+      // Use ResizeObserver contentRect to avoid synchronous ForcedReflow on initial load
+      new ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        stageRect = null;
+        applySize(entry.contentRect.width, entry.contentRect.height);
+      }).observe(stage);
+
+      // Pause 60fps loop when hero canvas scrolls off-screen or tab is hidden
+      const visibilityObserver = new IntersectionObserver((entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+        syncLoop();
+      }, { rootMargin: "150px" });
+      visibilityObserver.observe(stage);
+      document.addEventListener("visibilitychange", syncLoop);
+      reducedMotion.addEventListener("change", syncLoop);
 
       stage.addEventListener("mousemove", (e) => {
-        const r = stage.getBoundingClientRect();
-        tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-        ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        if (!stageRect) stageRect = stage.getBoundingClientRect();
+        tx = ((e.clientX - stageRect.left) / stageRect.width - 0.5) * 2;
+        ty = ((e.clientY - stageRect.top) / stageRect.height - 0.5) * 2;
       });
-      stage.addEventListener("mouseleave", () => { tx = 0; ty = 0; });
-      stage.addEventListener("click", () => { pulse = 1.0; });
+      stage.addEventListener("mouseleave", () => { tx = 0; ty = 0; stageRect = null; });
+      stage.addEventListener("click", () => {
+        pulse = 1.0;
+        if (reducedMotion.matches) drawFrame(0);
+      });
 
       document.querySelectorAll("#cueBar .cue-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll("#cueBar .cue-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll("#cueBar .cue-btn").forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-pressed", "false");
+          });
           btn.classList.add("active");
+          btn.setAttribute("aria-pressed", "true");
           activeCue = CUES[btn.dataset.cue] || CUES.coding;
           hudState.textContent = activeCue.label;
           pulse = 0.9;
+          if (reducedMotion.matches) drawFrame(0);
         });
       });
 
-      function render(ts) {
-        const t = ts * 0.001;
+      function drawFrame(ts) {
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w <= 1 || h <= 1) return;
+
+        const t = reducedMotion.matches ? 0 : ts * 0.001;
         px += (tx - px) * 0.08;
         py += (ty - py) * 0.08;
         pulse *= 0.92;
 
-        const w = canvas.width;
-        const h = canvas.height;
         const cx = w * 0.5;
         const cy = h * 0.52;
         const S = Math.min(w, h) * 0.34;
@@ -687,7 +761,7 @@
         ctx.fillStyle = "#020204";
         ctx.fillRect(0, 0, w, h);
 
-        // Ambient glow behind cube
+        // Ambient glow behind orb
         const [r1, g1, b1] = activeCue.c1;
         const [r2, g2, b2] = activeCue.c2;
         const grad = ctx.createRadialGradient(cx, cy, S * 0.1, cx, cy, S * 1.55);
@@ -696,7 +770,7 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        // Pure floating 3D volumetric hologram orb (no wireframe cube box)
+        // Pure floating 3D volumetric hologram orb
         const yaw = 0.42 + px * 0.42 + Math.sin(t * 0.35) * 0.08;
         const pitch = 0.24 - py * 0.32;
         const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
@@ -746,58 +820,81 @@
         ctx.fillText(activeCue.word, cx, cy);
         ctx.shadowBlur = 0;
         ctx.globalCompositeOperation = "source-over";
-
-        requestAnimationFrame(render);
       }
-      requestAnimationFrame(render);
+
+      function tick(ts) {
+        drawFrame(ts);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function syncLoop() {
+        const shouldAnimate = isVisible && !document.hidden && !reducedMotion.matches;
+        if (shouldAnimate && !rafId) {
+          rafId = requestAnimationFrame(tick);
+        } else if (!shouldAnimate && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+          if (reducedMotion.matches) drawFrame(0);
+        }
+      }
+
+      syncLoop();
     })();
 
-    // Checkout / Early-Access Modal Wiring
+    // Native Checkout / Early-Access Dialog Wiring
     (() => {
-      const modal = document.getElementById("checkoutModal");
+      const dialog = document.getElementById("checkoutModal");
+      const form = document.getElementById("checkoutForm");
       const modalTitle = document.getElementById("modalTitle");
       const modalDesc = document.getElementById("modalDesc");
       const modalEmail = document.getElementById("modalEmail");
       const modalMsg = document.getElementById("modalMsg");
       let selectedTier = "";
 
+      // Safari fallback for declarative <dialog closedby="any"> light-dismiss
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const outside = (e) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+        dialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dialog.close(); });
+      }
+
       document.querySelectorAll(".buy-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const key = btn.dataset.key;
           const url = CHECKOUT_LINKS[key];
           if (url) {
-            window.open(url, "_blank", "noopener");
+            window.open(url, "_blank", "noopener,noreferrer");
             return;
           }
           selectedTier = btn.dataset.tier || "LUMEN";
           modalTitle.textContent = selectedTier;
           modalDesc.textContent =
-            "Enter your email to lock in early-access pricing. (Founder tip: paste your Stripe/Gumroad link into CHECKOUT_LINKS in index.html for instant checkout.)";
-          modalMsg.style.display = "none";
+            "Enter your email to lock in early-access pricing and receive your launch invite as soon as Dev Pro Cloud opens.";
+          modalMsg.textContent = "";
           modalEmail.value = "";
-          modal.classList.add("open");
-          modalEmail.focus();
+          dialog.showModal();
         });
       });
 
       document.getElementById("btnCloseModal").addEventListener("click", () => {
-        modal.classList.remove("open");
-      });
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) modal.classList.remove("open");
+        dialog.close();
       });
 
-      document.getElementById("btnSubmitModal").addEventListener("click", () => {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
         const email = modalEmail.value.trim();
-        if (!email || !email.includes("@")) {
-          modalEmail.focus();
+        if (!modalEmail.checkValidity() || !email) {
+          modalEmail.reportValidity();
           return;
         }
         const saved = JSON.parse(localStorage.getItem("lumen_leads") || "[]");
         saved.push({ email, tier: selectedTier, ts: new Date().toISOString() });
         localStorage.setItem("lumen_leads", JSON.stringify(saved));
         modalMsg.textContent = `Spot reserved for ${email} (${selectedTier})!`;
-        modalMsg.style.display = "block";
       });
     })();
   </script>
